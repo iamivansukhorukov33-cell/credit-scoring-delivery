@@ -1,0 +1,147 @@
+[
+  {
+    "completed_at": "2026-12-16T20:06:18Z",
+    "conclusion": "success",
+    "head_sha": "c1b75daf4c6c22310c08766222d3c1208f59dd45",
+    "html_url": "https://github.com/iamivansukhorukov33-cell/credit-scoring-delivery/actions/runs/49892246817/job/153756056423",
+    "name": "test",
+    "started_at": "2026-12-16T20:04:25Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-16T20:04:28Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-16T20:04:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:04:29Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@v4",
+        "number": 2,
+        "started_at": "2026-12-16T20:04:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:04:30Z",
+        "conclusion": "success",
+        "name": "Run actions/setup-python@v5",
+        "number": 3,
+        "started_at": "2026-12-16T20:04:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:05:36Z",
+        "conclusion": "success",
+        "name": "Run pip install -r requirements.txt",
+        "number": 4,
+        "started_at": "2026-12-16T20:04:30Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:05:36Z",
+        "conclusion": "success",
+        "name": "Run ruff check app scripts tests airflow",
+        "number": 5,
+        "started_at": "2026-12-16T20:05:36Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:05:41Z",
+        "conclusion": "success",
+        "name": "Run python -m scripts.bootstrap_data",
+        "number": 6,
+        "started_at": "2026-12-16T20:05:36Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:05:52Z",
+        "conclusion": "success",
+        "name": "Run python -m scripts.train",
+        "number": 7,
+        "started_at": "2026-12-16T20:05:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:06:03Z",
+        "conclusion": "success",
+        "name": "Run python -m pytest -q",
+        "number": 8,
+        "started_at": "2026-12-16T20:05:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:06:10Z",
+        "conclusion": "success",
+        "name": "Run python -m scripts.drift",
+        "number": 9,
+        "started_at": "2026-12-16T20:06:03Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:06:12Z",
+        "conclusion": "success",
+        "name": "Run actions/upload-artifact@v4",
+        "number": 10,
+        "started_at": "2026-12-16T20:06:10Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:06:16Z",
+        "conclusion": "success",
+        "name": "Post Run actions/setup-python@v5",
+        "number": 19,
+        "started_at": "2026-12-16T20:06:12Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:06:16Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@v4",
+        "number": 20,
+        "started_at": "2026-12-16T20:06:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-16T20:06:16Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-16T20:06:16Z",
+        "status": "completed"
+      }
+    ]
+  },
+  {
+    "completed_at": "2026-12-16T20:06:18Z",
+    "conclusion": "skipped",
+    "head_sha": "c1b75daf4c6c22310c08766222d3c1208f59dd45",
+    "html_url": "https://github.com/iamivansukhorukov33-cell/credit-scoring-delivery/actions/runs/49892246817/job/153757569703",
+    "name": "build_scan",
+    "started_at": "2026-12-16T20:06:18Z",
+    "status": "completed",
+    "steps": []
+  },
+  {
+    "completed_at": "2026-12-16T20:06:18Z",
+    "conclusion": "skipped",
+    "head_sha": "c1b75daf4c6c22310c08766222d3c1208f59dd45",
+    "html_url": "https://github.com/iamivansukhorukov33-cell/credit-scoring-delivery/actions/runs/49892246817/job/153757571994",
+    "name": "staging",
+    "started_at": "2026-12-16T20:06:18Z",
+    "status": "completed",
+    "steps": []
+  },
+  {
+    "completed_at": "2026-12-16T20:06:18Z",
+    "conclusion": "skipped",
+    "head_sha": "c1b75daf4c6c22310c08766222d3c1208f59dd45",
+    "html_url": "https://github.com/iamivansukhorukov33-cell/credit-scoring-delivery/actions/runs/49892246817/job/153757573438",
+    "name": "production",
+    "started_at": "2026-12-16T20:06:19Z",
+    "status": "completed",
+    "steps": []
+  }
+]
