@@ -1,0 +1,133 @@
+name: credit-scoring-delivery
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Publish images and deploy to configured environments'
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: delivery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -r requirements.txt
+      - run: ruff check app scripts tests airflow
+      - run: python -m scripts.bootstrap_data
+      - run: python -m scripts.train
+      - run: python -m pytest -q
+      - run: python -m scripts.drift
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trained-project
+          retention-days: 3
+          path: |
+            models/v1/
+            data/
+            reports/
+  build_scan:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: trained-project, path: .}
+      - name: Resolve lowercase registry
+        run: echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker build --target runtime -t "$REGISTRY-api:${{ github.sha }}" .
+      - run: docker build -f Dockerfile.training -t "$REGISTRY-training:${{ github.sha }}" .
+      - run: docker build -t "$REGISTRY-frontend:${{ github.sha }}" frontend
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ env.REGISTRY }}-api:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: config
+          scan-ref: .
+          exit-code: '1'
+      - run: |
+          docker push "$REGISTRY-api:${{ github.sha }}"
+          docker push "$REGISTRY-training:${{ github.sha }}"
+          docker push "$REGISTRY-frontend:${{ github.sha }}"
+  staging:
+    needs: build_scan
+    runs-on: [self-hosted, linux, scoring]
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: trained-project, path: .}
+      - name: Prepare temporary kubeconfig
+        id: config
+        env:
+          KUBE_CONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
+        run: |
+          set -eu
+          test -n "$KUBE_CONFIG_CONTENT"
+          umask 077
+          KUBECONFIG="$(mktemp "$RUNNER_TEMP/scoring.XXXXXXXX")"
+          echo "path=$KUBECONFIG" >> "$GITHUB_OUTPUT"
+          printf '%s' "$KUBE_CONFIG_CONTENT" > "$KUBECONFIG"
+      - name: Apply and check staging
+        env:
+          KUBECONFIG: ${{ steps.config.outputs.path }}
+          API_KEY: ${{ secrets.API_KEY }}
+          TARGET_URL: ${{ vars.API_URL }}
+        run: bash scripts/deploy.sh staging "ghcr.io/${GITHUB_REPOSITORY,,}" "${{ github.sha }}" "$TARGET_URL"
+      - if: always()
+        env:
+          KUBECONFIG: ${{ steps.config.outputs.path }}
+        run: |
+          if [[ "${KUBECONFIG:-}" == "$RUNNER_TEMP"/scoring.* ]]; then rm -f -- "$KUBECONFIG"; fi
+  production:
+    needs: staging
+    runs-on: [self-hosted, linux, scoring]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: trained-project, path: .}
+      - name: Prepare temporary kubeconfig
+        id: config
+        env:
+          KUBE_CONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
+        run: |
+          set -eu
+          test -n "$KUBE_CONFIG_CONTENT"
+          umask 077
+          KUBECONFIG="$(mktemp "$RUNNER_TEMP/scoring.XXXXXXXX")"
+          echo "path=$KUBECONFIG" >> "$GITHUB_OUTPUT"
+          printf '%s' "$KUBE_CONFIG_CONTENT" > "$KUBECONFIG"
+      - env:
+          KUBECONFIG: ${{ steps.config.outputs.path }}
+          API_KEY: ${{ secrets.API_KEY }}
+          TARGET_URL: ${{ vars.API_URL }}
+        run: bash scripts/deploy.sh production "ghcr.io/${GITHUB_REPOSITORY,,}" "${{ github.sha }}" "$TARGET_URL"
+      - if: always()
+        env:
+          KUBECONFIG: ${{ steps.config.outputs.path }}
+        run: |
+          if [[ "${KUBECONFIG:-}" == "$RUNNER_TEMP"/scoring.* ]]; then rm -f -- "$KUBECONFIG"; fi

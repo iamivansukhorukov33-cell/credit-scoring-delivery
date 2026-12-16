@@ -1,0 +1,5 @@
+cloud_id = "REPLACE"
+folder_id = "REPLACE"
+admin_cidrs = ["10.20.0.0/16"]
+artifact_bucket = "REPLACE-globally-unique-scoring-staging"
+enable_gpu = false

@@ -1,0 +1,30 @@
+NAME             STATUS   ROLES           AGE   VERSION
+docker-desktop   Ready    control-plane   63s   v1.34.1
+namespace/scoring-check-dff478ac3b created
+secret/scoring-api created
+configmap/scoring-config created
+configmap/model-alt created
+deployment.apps/api created
+Waiting for deployment "api" rollout to finish: 0 of 1 updated replicas are available...
+deployment "api" successfully rolled out
+pod/api-6cc8474dbd-l462g
+{"sha256": "859559257cfe0ab60832d881cf983c50255b3f09fa694c5f9596f8716f84bf56", "response": {"release": "v1", "variant": "int8", "results": [{"probability": 0.04982882738113403, "prediction": 0}]}}
+deployment.apps/api env updated
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+pod/api-55d5b8767-nldl9
+{"sha256": "964656432d0cfa9bbb447ee361e751565c5bfa6b48bc591f49048768cb7c3f8d", "response": {"release": "alternative", "variant": "int8", "results": [{"probability": 0.15168634057044983, "prediction": 0}]}}
+deployment.apps/api rolled back
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+pod/api-6cc8474dbd-fk9hg
+{"sha256": "859559257cfe0ab60832d881cf983c50255b3f09fa694c5f9596f8716f84bf56", "response": {"release": "v1", "variant": "int8", "results": [{"probability": 0.04982882738113403, "prediction": 0}]}}
+deployment.apps/api 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+
+PASS: Kubernetes v1 -> alternative -> v1
+namespace "scoring-check-dff478ac3b" deleted

@@ -1,0 +1,13 @@
+FROM python:3.12-slim
+WORKDIR /opt/project
+COPY requirements*.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app app
+COPY scripts scripts
+COPY data data
+ARG MODEL_SOURCE=models/v1
+COPY ${MODEL_SOURCE} models/v1
+RUN mkdir -p reports && useradd --uid 10001 --create-home training && chown -R 10001 /opt/project
+USER 10001
+ENV MPLCONFIGDIR=/tmp/matplotlib PYTHONDONTWRITEBYTECODE=1
+CMD ["python", "-m", "scripts.drift"]

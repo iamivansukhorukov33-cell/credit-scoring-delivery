@@ -1,0 +1,44 @@
+{
+  "mode": "FastAPI TestClient, separate application lifespans, no Kubernetes",
+  "checks": [
+    {
+      "response": {
+        "release": "v1",
+        "variant": "int8",
+        "results": [
+          {
+            "probability": 0.04982882738113403,
+            "prediction": 0
+          }
+        ]
+      },
+      "sha256": "859559257cfe0ab60832d881cf983c50255b3f09fa694c5f9596f8716f84bf56"
+    },
+    {
+      "response": {
+        "release": "alternative",
+        "variant": "int8",
+        "results": [
+          {
+            "probability": 0.1516864001750946,
+            "prediction": 0
+          }
+        ]
+      },
+      "sha256": "964656432d0cfa9bbb447ee361e751565c5bfa6b48bc591f49048768cb7c3f8d"
+    },
+    {
+      "response": {
+        "release": "v1",
+        "variant": "int8",
+        "results": [
+          {
+            "probability": 0.04982882738113403,
+            "prediction": 0
+          }
+        ]
+      },
+      "sha256": "859559257cfe0ab60832d881cf983c50255b3f09fa694c5f9596f8716f84bf56"
+    }
+  ]
+}

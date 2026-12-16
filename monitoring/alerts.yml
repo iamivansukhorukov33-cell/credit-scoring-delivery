@@ -1,0 +1,33 @@
+groups:
+  - name: scoring
+    rules:
+      - alert: ScoringUnavailable
+        expr: up{job="scoring"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "API недоступен", runbook: "docs/RUNBOOK.md#api"}
+      - alert: ScoringHighErrorRate
+        expr: sum(rate(scoring_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(scoring_requests_total{path="/predict"}[5m])), 0.001) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Более 5% серверных ошибок", runbook: "docs/RUNBOOK.md#api"}
+      - alert: ScoringSlowInference
+        expr: histogram_quantile(0.95, sum by (le) (rate(scoring_latency_seconds_bucket[5m]))) > 0.1
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "p95 инференса выше 100 мс", runbook: "docs/RUNBOOK.md#latency"}
+      - alert: ScoringDataDrift
+        expr: scoring_batch_data_drift == 1
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Изменение распределения признаков", runbook: "docs/RUNBOOK.md#drift"}
+      - alert: ScoringPerformanceDecay
+        expr: scoring_batch_performance_alert == 1
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "AUC снизился более чем на 0.05", runbook: "docs/RUNBOOK.md#drift"}
+      - alert: ScoringMonitorStale
+        expr: (time() - scoring_batch_monitor_timestamp_seconds > 7200) or (up{job="drift"} == 0) or (scoring_batch_monitor_failed == 1)
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Мониторинг не обновляется", runbook: "docs/RUNBOOK.md#drift"}

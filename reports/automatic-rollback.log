@@ -1,0 +1,22 @@
+NAME             STATUS   ROLES           AGE     VERSION
+docker-desktop   Ready    control-plane   4m26s   v1.34.1
+namespace/scoring-check-bdf4a63708 created
+secret/scoring-api created
+configmap/scoring-config created
+configmap/model-alt created
+deployment.apps/api created
+Waiting for deployment "api" rollout to finish: 0 of 1 updated replicas are available...
+deployment "api" successfully rolled out
+pod/api-6cc8474dbd-76tc5
+{"sha256": "859559257cfe0ab60832d881cf983c50255b3f09fa694c5f9596f8716f84bf56", "response": {"release": "v1", "variant": "int8", "results": [{"probability": 0.04982882738113403, "prediction": 0}]}}
+deployment.apps/api patched
+Expected failure: error: deployment "api" exceeded its progress deadline
+Rejected: scoring-check-bdf4a63708:missing Restored: credit-scoring-deployment2-api:latest
+NAME             DESIRED   CURRENT   READY   AGE
+api-6947687bf5   0         0         0       21s
+api-6cc8474dbd   1         1         1       37s
+deployment "api" successfully rolled out
+pod/api-6cc8474dbd-76tc5
+{"sha256": "859559257cfe0ab60832d881cf983c50255b3f09fa694c5f9596f8716f84bf56", "response": {"release": "v1", "variant": "int8", "results": [{"probability": 0.04982882738113403, "prediction": 0}]}}
+PASS: automatic rollback after failed rollout
+namespace "scoring-check-bdf4a63708" deleted

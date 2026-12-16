@@ -1,0 +1,106 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: scoring-api
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+    - scoring-staging
+    - scoring-production
+  selector:
+    matchLabels:
+      app: api
+  endpoints:
+  - port: http
+    interval: 15s
+    relabelings:
+    - targetLabel: job
+      replacement: scoring
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: scoring-drift
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+    - scoring-staging
+    - scoring-production
+  selector:
+    matchLabels:
+      app: drift
+  endpoints:
+  - port: http
+    interval: 15s
+    relabelings:
+    - targetLabel: job
+      replacement: drift
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: scoring-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: scoring
+    rules:
+    - alert: ScoringUnavailable
+      expr: up{job="scoring"} == 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "API \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D"
+        runbook: docs/RUNBOOK.md#api
+    - alert: ScoringHighErrorRate
+      expr: sum(rate(scoring_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(scoring_requests_total{path="/predict"}[5m])),
+        0.001) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "\u0411\u043E\u043B\u0435\u0435 5% \u0441\u0435\u0440\u0432\u0435\
+          \u0440\u043D\u044B\u0445 \u043E\u0448\u0438\u0431\u043E\u043A"
+        runbook: docs/RUNBOOK.md#api
+    - alert: ScoringSlowInference
+      expr: histogram_quantile(0.95, sum by (le) (rate(scoring_latency_seconds_bucket[5m])))
+        > 0.1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "p95 \u0438\u043D\u0444\u0435\u0440\u0435\u043D\u0441\u0430 \u0432\
+          \u044B\u0448\u0435 100 \u043C\u0441"
+        runbook: docs/RUNBOOK.md#latency
+    - alert: ScoringDataDrift
+      expr: scoring_batch_data_drift == 1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u0440\u0430\
+          \u0441\u043F\u0440\u0435\u0434\u0435\u043B\u0435\u043D\u0438\u044F \u043F\
+          \u0440\u0438\u0437\u043D\u0430\u043A\u043E\u0432"
+        runbook: docs/RUNBOOK.md#drift
+    - alert: ScoringPerformanceDecay
+      expr: scoring_batch_performance_alert == 1
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "AUC \u0441\u043D\u0438\u0437\u0438\u043B\u0441\u044F \u0431\u043E\
+          \u043B\u0435\u0435 \u0447\u0435\u043C \u043D\u0430 0.05"
+        runbook: docs/RUNBOOK.md#drift
+    - alert: ScoringMonitorStale
+      expr: (time() - scoring_batch_monitor_timestamp_seconds > 7200) or (up{job="drift"}
+        == 0) or (scoring_batch_monitor_failed == 1)
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "\u041C\u043E\u043D\u0438\u0442\u043E\u0440\u0438\u043D\u0433 \u043D\
+          \u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F"
+        runbook: docs/RUNBOOK.md#drift

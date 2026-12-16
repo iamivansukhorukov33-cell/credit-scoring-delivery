@@ -1,0 +1,46 @@
+services:
+  drift:
+    build:
+      context: .
+      dockerfile: Dockerfile.training
+    command: ["uvicorn", "scripts.monitor_service:app", "--host", "0.0.0.0", "--port", "8001"]
+    volumes: ["./data:/opt/project/data:ro"]
+    environment:
+      MONITOR_INTERVAL: "3600"
+      REPORT_DIR: /tmp/reports
+  api:
+    build:
+      context: .
+      target: runtime
+    environment:
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
+    ports: ["127.0.0.1:8000:8000"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+  frontend:
+    build: frontend
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [api]
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.3.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}
+    volumes: ["./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro", "./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+  loki:
+    image: grafana/loki:3.6.1
+    command: -config.file=/etc/loki/local-config.yaml
+    ports: ["127.0.0.1:3100:3100"]
+  alloy:
+    image: grafana/alloy:v1.11.3
+    command: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data"]
+    volumes: ["./monitoring/config.alloy:/etc/alloy/config.alloy:ro", "/var/run/docker.sock:/var/run/docker.sock:ro"]
+  alertmanager:
+    image: prom/alertmanager:v0.29.0
+    volumes: ["./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    ports: ["127.0.0.1:9093:9093"]

@@ -1,0 +1,6 @@
+1.7.12
+installed by downloading from release page
+built with go1.26.1 compiler for darwin/arm64
+PASS actionlint
+PASS bash -n
+All checks passed!

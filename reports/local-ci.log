@@ -1,0 +1,138 @@
++zsh:1> ruff check app scripts tests airflow
+All checks passed!
++zsh:1> python -m scripts.bootstrap_data
++zsh:1> python -m scripts.train
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+{
+  "architecture": [
+    32,
+    16
+  ],
+  "selection": [
+    {
+      "layers": [
+        32,
+        16
+      ],
+      "validation_auc": 0.7672943878666598
+    },
+    {
+      "layers": [
+        64,
+        32
+      ],
+      "validation_auc": 0.7671191881818429
+    }
+  ],
+  "train_rows": 24000,
+  "test_rows": 6000,
+  "features": [
+    "LIMIT_BAL",
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE",
+    "AGE",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ],
+  "fp32": {
+    "roc_auc": 0.7654231019125567,
+    "precision": 0.6603518267929634,
+    "recall": 0.3677467972871138,
+    "f1": 0.4724104549854792
+  },
+  "int8": {
+    "roc_auc": 0.7622349429638848,
+    "precision": 0.6387096774193548,
+    "recall": 0.3730218538055765,
+    "f1": 0.4709800190294957
+  },
+  "challenger_architecture": [
+    64,
+    32
+  ],
+  "challenger": {
+    "roc_auc": 0.7669946046416819,
+    "precision": 0.6508563899868248,
+    "recall": 0.37226827430293896,
+    "f1": 0.473633748801534
+  },
+  "max_conversion_error": 2.980232238769531e-07,
+  "max_quantization_error": 0.1452973484992981,
+  "bytes_fp32": 6965,
+  "bytes_int8": 5602,
+  "cpu": "arm64",
+  "gpu_tested": false
+}
+Training seconds: 3.58
++zsh:1> python -m pytest -q
+..................                                                       [100%]
+=============================== warnings summary ===============================
+../deployment-venv/lib/python3.12/site-packages/starlette/testclient.py:45
+  <venv>/lib/python3.12/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+../deployment-venv/lib/python3.12/site-packages/evidently/legacy/tests/utils.py:183
+../deployment-venv/lib/python3.12/site-packages/evidently/legacy/tests/utils.py:183
+  <venv>/lib/python3.12/site-packages/evidently/legacy/tests/utils.py:183: DeprecationWarning: numpy.core is deprecated and has been renamed to numpy._core. The numpy._core namespace contains private NumPy internals and its use is discouraged, as NumPy internals can change without warning in any release. In practice, most real-world usage of numpy.core is to access functionality in the public NumPy API. If that is the case, use the public NumPy API. If not, you are using NumPy internals. If you would still like to access an internal attribute, use numpy._core.numeric.
+    np.core.numeric.ScalarType = np.core.numeric.ScalarType + (ApproxValue, ApproxValueNoDict)  # type: ignore[attr-defined]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+18 passed, 3 warnings in 5.89s
++zsh:1> python -m scripts.drift
+{
+  "timestamp": 1797450839.417103,
+  "rows_reference": 3000,
+  "rows_current": 3000,
+  "psi": {
+    "LIMIT_BAL": 0.0044501969632479346,
+    "SEX": 0.00018513717389578532,
+    "EDUCATION": 0.0034374861527129426,
+    "MARRIAGE": 0.00048695749984192414,
+    "AGE": 0.002225699830035542,
+    "PAY_0": 0.0011256909143898416,
+    "PAY_2": 0.00046066380443071165,
+    "PAY_3": 0.00027199681270065486,
+    "PAY_4": 0.0007605208788129374,
+    "PAY_5": 1.406188995365318e-05,
+    "PAY_6": 0.0009535285685563988,
+    "BILL_AMT1": 0.002888797532714655,
+    "BILL_AMT2": 0.0031936451372397757,
+    "BILL_AMT3": 0.007386184550131396,
+    "BILL_AMT4": 0.004051580830175324,
+    "BILL_AMT5": 0.004371667046924101,
+    "BILL_AMT6": 0.0032382687471878844,
+    "PAY_AMT1": 0.004517223700945163,
+    "PAY_AMT2": 0.0034947828995606865,
+    "PAY_AMT3": 0.005214335170457524,
+    "PAY_AMT4": 0.004536213899329731,
+    "PAY_AMT5": 0.005562935631739844,
+    "PAY_AMT6": 0.001984761984631706
+  },
+  "drifted_share": 0.0,
+  "data_drift": false,
+  "performance_alert": false,
+  "labels_available": true,
+  "concept_drift_proven": false,
+  "reference_auc": 0.7641692337380626,
+  "current_auc": 0.7582231752351873,
+  "retrain_required": false
+}
++zsh:1> echo PASS
+PASS
